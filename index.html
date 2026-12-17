@@ -316,27 +316,56 @@ document.querySelectorAll(".mas-pill").forEach(function(a){a.addEventListener("c
 })();
 </script>
 <script>
-/* Liens par séjour : ?s=CODE pré-remplit le logement et retire les prestations indisponibles.
-   off : groupes de prestations retirés ("horaires" = arrivée anticipée et départ tardif). */
-(function(){var S={
- "xvrSjIvf":{nom:"Villa L'Oasis",off:["horaires"]},
- "WPXi7XGx":{nom:"Villa Les Camélias",off:["horaires"]},
- "Kgqn65UX":{nom:"Maison Les Sablons",off:["horaires"]}
-};
+/* Liens par séjour : ?s=CODE. Les réglages viennent de l'onglet « Liens extras » du planning (via Make),
+   ou de la petite liste ci-dessous pour les premiers liens envoyés.
+   off : early, late, menage, bebe, pdj, chef, velos, courses */
+(function(){var HOOK="https://hook.eu1.make.com/4b87tula5ikyy68t1yxdg4mypjjtokwc";
+var LEG={"xvrSjIvf":{n:"Villa L'Oasis",off:["early","late"]},"WPXi7XGx":{n:"Villa Les Camélias",off:["early","late"]},"Kgqn65UX":{n:"Maison Les Sablons",off:["early","late"]}};
+var SEC={menage:"menage",bebe:"bebe",pdj:"pdj",chef:"chef",velos:"velos",courses:"courses"};
+var REF={early:/^VOY-EARLY-/,late:/^VOY-LATE-/,menage:/^VOY-(MEN|LIN)/,bebe:/^BEBE-/,pdj:/^VOY-PDJ/,chef:/^CHEF/,velos:/^(VELO|REM)-/,courses:/^VOY-COUR/};
+var ss={get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 var code=null;try{code=new URLSearchParams(location.search).get("s")}catch(e){}
-var cfg=null;try{if(code&&S[code]){cfg=S[code];sessionStorage.setItem("cpd-sejour",code)}else{var k=sessionStorage.getItem("cpd-sejour");if(k&&S[k])cfg=S[k]}}catch(e){if(code&&S[code])cfg=S[code]}
-if(!cfg)return;
-var REF={horaires:/^VOY-(EARLY|LATE)-/};
-try{var f=JSON.parse(sessionStorage.getItem("cpd-form")||"{}");f.logement=cfg.nom;sessionStorage.setItem("cpd-form",JSON.stringify(f));
-var c=JSON.parse(sessionStorage.getItem("cpd-cart")||"[]").filter(function(l){return !cfg.off.some(function(g){return REF[g]&&REF[g].test(l.ref)})});sessionStorage.setItem("cpd-cart",JSON.stringify(c))}catch(e){}
-var css="";cfg.off.forEach(function(g){css+="#"+g+",nav.jump a[href='#"+g+"']{display:none!important}"});
-var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
-function ready(){var r=document.getElementById("cpd");if(!r)return;
- var lg=document.getElementById("g-logement");if(lg){lg.value=cfg.nom;lg.readOnly=true;lg.setAttribute("aria-readonly","true")}
- var lede=r.querySelector(".lede");if(lede&&!document.getElementById("cpd-sejour-note")){var p=document.createElement("p");p.id="cpd-sejour-note";p.className="sejour-note";
-  p.innerHTML='<span lang="fr">Votre logement : <strong></strong></span><span lang="en">Your rental: <strong></strong></span>';
-  p.querySelectorAll("strong").forEach(function(s){s.textContent=cfg.nom});lede.parentNode.insertBefore(p,lede.nextSibling)}}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
+if(code&&!/^[A-Za-z0-9]{6,12}$/.test(code))code=null;
+if(code&&code!==ss.get("cpd-sejour")){ss.set("cpd-sejour",code);ss.set("cpd-sejour-cfg","")}
+code=code||ss.get("cpd-sejour");if(!code)return;
+var st=document.createElement("style");document.head.appendChild(st);
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function addDays(iso,n){var d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function apply(cfg){if(!cfg)return;var off=(cfg.off||[]).slice();
+ if(cfg.a&&(new Date(cfg.a+"T12:00:00")-new Date())<72*3600*1000&&off.indexOf("courses")<0)off.push("courses");
+ var css="";
+ off.forEach(function(g){if(SEC[g])css+="#"+SEC[g]+",nav.jump a[href='#"+SEC[g]+"']{display:none!important}"});
+ if(off.indexOf("early")>=0&&off.indexOf("late")>=0)css+="#horaires,nav.jump a[href='#horaires']{display:none!important}";
+ st.textContent=css;
+ /* panier : retirer ce qui n'est plus possible */
+ try{var c=JSON.parse(ss.get("cpd-cart")||"[]"),k=c.filter(function(l){return !off.some(function(g){return REF[g]&&REF[g].test(l.ref)})});
+  if(k.length!==c.length){ss.set("cpd-cart",JSON.stringify(k));if(!window.__cpdReloaded){window.__cpdReloaded=1;location.reload();return}}}catch(e){}
+ var f={};try{f=JSON.parse(ss.get("cpd-form")||"{}")}catch(e){}
+ if(cfg.n)f.logement=cfg.n;if(cfg.a)f.arrivee=cfg.a;if(cfg.d)f.depart=cfg.d;ss.set("cpd-form",JSON.stringify(f));
+ function ui(){var r=document.getElementById("cpd");if(!r)return;
+  [["g-logement",cfg.n],["g-arrivee",cfg.a],["g-depart",cfg.d]].forEach(function(p){var e=document.getElementById(p[0]);if(e&&p[1]){e.value=p[1];e.readOnly=true;e.setAttribute("aria-readonly","true")}});
+  /* colonnes arrivée anticipée / départ tardif */
+  [["early",1],["late",2]].forEach(function(p){if(off.indexOf(p[0])<0)return;
+   r.querySelectorAll("#horaires table.tiers tbody tr").forEach(function(tr){var td=tr.children[p[1]];if(td&&!td.dataset.na){td.dataset.na="1";td.className="free";td.innerHTML='<span lang="fr">Indisponible pour votre séjour</span><span lang="en">Not available for your stay</span>'}})});
+  var lede=r.querySelector(".lede"),note=document.getElementById("cpd-sejour-note");
+  if(lede&&!note){note=document.createElement("p");note.id="cpd-sejour-note";note.className="sejour-note";lede.parentNode.insertBefore(note,lede.nextSibling)}
+  if(note){function fd(x){var p=x.split("-");return p[2]+"/"+p[1]}
+   var dates=cfg.a&&cfg.d?((cfg.n?" · ":"")+fd(cfg.a)+" → "+fd(cfg.d)):"";
+   note.innerHTML='<span lang="fr">Votre séjour</span><span lang="en">Your stay</span> <strong></strong>';note.querySelector("strong").textContent=(cfg.n?" "+cfg.n:"")+dates;
+   note.hidden=!(cfg.n||dates)}
+  /* dates limitées au séjour */
+  if(cfg.a&&cfg.d){var mn=cfg.a>addDays(today(),1)?cfg.a:addDays(today(),1);
+   r.querySelectorAll("#cpd-checkout input[type=date]").forEach(function(i){if(i.id==="g-arrivee"||i.id==="g-depart")return;i.min=mn;i.max=cfg.d});
+   r.querySelectorAll("#cpd-checkout input[type=datetime-local]").forEach(function(i){i.min=mn+"T08:00";i.max=cfg.d+"T20:00"})}}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ui);else ui();
+ if(!window.__cpdObs&&window.MutationObserver){window.__cpdObs=1;document.addEventListener("DOMContentLoaded",function(){var co=document.getElementById("cpd-checkout");if(co)new MutationObserver(function(){ui()}).observe(co,{childList:true,subtree:true})});
+  if(document.readyState!=="loading"){var co=document.getElementById("cpd-checkout");if(co)new MutationObserver(function(){ui()}).observe(co,{childList:true,subtree:true})}}
+}
+if(LEG[code]){apply(LEG[code]);return}
+var cached=null;try{cached=JSON.parse(ss.get("cpd-sejour-cfg")||"null")}catch(e){}
+if(cached)apply(cached);
+fetch(HOOK+"?s="+encodeURIComponent(code),{cache:"no-store"}).then(function(r){return r.json()}).then(function(cfg){
+ if(!cfg||!cfg.t)return;var s=JSON.stringify(cfg);if(s!==ss.get("cpd-sejour-cfg")){ss.set("cpd-sejour-cfg",s);apply(cfg)}}).catch(function(){});
 })();
 </script>
 <script>
@@ -442,7 +471,7 @@ document.getElementById("cpd-form").addEventListener("submit",function(e){e.prev
  var recap=cart.map(function(l){var c=CFG[l.ref];return "• "+c.fr+" – "+(c.c?eur(c.c*l.qty*mult(l)):"sur devis")+(c.g==="massage"?(l.f.pay==="praticien"?" (à régler au praticien)":" (payé en ligne)"):"")+"\n   "+details(l)}).join("\n");
  var t=totals();
  var p=pt(),tb=PTL[p]?PTL[p][0]:"";if(tb)recap="Type de bien : "+tb+"\n"+recap;
- var payload={type_bien:tb,lang:isEn()?"en":"fr",nom:form.nom.trim(),email:em,tel:(form.tel||"").trim(),logement:form.logement.trim(),sejour:sejour,notes:(form.notes||"").trim(),items_online:online,items_direct:direct,total_online:t.on,total_direct:t.dir,recap:recap};
+ var payload={type_bien:tb,lang:isEn()?"en":"fr",nom:form.nom.trim(),email:em,tel:(form.tel||"").trim(),logement:form.logement.trim(),sejour:sejour,notes:(form.notes||"").trim(),items_online:online,items_direct:direct,total_online:t.on,total_direct:t.dir,recap:recap,code_sejour:(function(){try{return sessionStorage.getItem("cpd-sejour")||""}catch(e){return ""}})()};
  var sb=document.getElementById("cpd-submit");sb.disabled=true;sb.textContent=L("Envoi en cours…","Sending…");
  var body=new URLSearchParams();body.set("data",JSON.stringify(payload));
  fetch(HOOK,{method:"POST",body:body}).then(function(r){return r.text()}).then(function(txt){var res={};try{res=JSON.parse(txt)}catch(x){}
