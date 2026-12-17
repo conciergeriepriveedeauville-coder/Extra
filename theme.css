@@ -1,0 +1,109 @@
+/* Charte du site conciergeriepriveedeauville.fr appliquée au catalogue des extras
+   Typographies : DM Serif Display (titres), Lato (texte)
+   Couleurs relevées sur le site : fond #f1eee8, encre #222a33, texte secondaire #565e68,
+   filets #cdc6b8, petites capitales dorées #9a8b6f, pied de page #1b2129.
+   Boutons carrés, en capitales espacées, comme sur le site.
+   Chaque règle est préfixée par "html body" pour passer devant les styles intégrés aux pages. */
+
+
+:root{--cpd-bg:#f1eee8;--cpd-card:#ffffff;--cpd-ink:#222a33;--cpd-muted:#565e68;--cpd-line:#cdc6b8;--cpd-gold:#9a8b6f;--cpd-dark:#1b2129;--cpd-red:#d0432b;--cpd-serif:"DM Serif Display",Georgia,serif;--cpd-sans:Lato,Arial,sans-serif}
+
+html,html body{background:var(--cpd-bg)!important;color:var(--cpd-ink);font-family:var(--cpd-sans)}
+
+/* ---------- Catalogue (pages principale, appartement, maison, villa, courses) ---------- */
+html body .cpd{--sea:var(--cpd-ink);--sea-deep:var(--cpd-ink);--ink:var(--cpd-ink);--muted:var(--cpd-muted);--line:var(--cpd-line);--paper:var(--cpd-bg);--card:var(--cpd-card);--accent:var(--cpd-ink);--accent-deep:var(--cpd-dark);--blue:var(--cpd-ink);--on-accent:#fff;--stripe-b:var(--cpd-ink);
+  --display:var(--cpd-serif);--body:var(--cpd-sans);background:var(--cpd-bg);font-family:var(--cpd-sans);font-size:16px;line-height:1.7}
+html body .cpd .stripes{display:none}
+html body .cpd .top{gap:24px}
+html body .cpd h1{font-family:var(--cpd-serif);font-weight:400;letter-spacing:-.01em;line-height:1.08;color:var(--cpd-ink)}
+html body .cpd h2{font-family:var(--cpd-serif);font-weight:400;font-size:clamp(1.6rem,4vw,2rem);line-height:1.15;color:var(--cpd-ink)}
+html body .cpd h3{font-family:var(--cpd-serif);font-weight:400;font-size:1.3rem;line-height:1.2;color:var(--cpd-ink)}
+html body .cpd h3.sub{font-size:1.4rem}
+html body .cpd .lede,html body .cpd .block-head p,html body .cpd .item-text p{color:var(--cpd-muted)}
+
+/* Petites capitales dorées, comme les mentions sous les prix du site */
+html body .cpd .eyebrow,html body .cpd .gate-kicker,html body .cpd .ttc,html body .cpd .grid thead th,html body .cpd .example h4{font-family:var(--cpd-sans);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--cpd-gold)}
+html body .cpd .amount{font-family:var(--cpd-serif);color:var(--cpd-ink)}
+
+/* Filets */
+html body .cpd .block{border-top:1px solid var(--cpd-line)}
+html body .cpd .item{border-bottom:1px solid var(--cpd-line)}
+html body .cpd .item:last-child{border-bottom:0}
+html body .cpd .foot{border-top:1px solid var(--cpd-line)}
+
+/* Photos : angles droits, léger zoom au survol */
+html body .cpd .block-photo{border-radius:0}
+
+/* Boutons : carrés, capitales espacées, bleu nuit */
+html body .cpd .book,html body .cpd .sel-btn,html body .cpd .submit,html body .cpd button.book{font-family:var(--cpd-sans);font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;background:var(--cpd-ink);color:#fff;border:1px solid var(--cpd-ink);border-radius:0;padding:13px 22px;min-height:44px;transition:background .2s,color .2s}
+html body .cpd .book:hover,html body .cpd .sel-btn:hover,html body .cpd .submit:hover:not(:disabled){background:#fff;color:var(--cpd-ink)}
+html body .cpd .grid .book{padding:10px 16px;font-size:11px}
+html body .cpd .added{background:#2f7d4f!important;border-color:#2f7d4f!important;color:#fff!important}
+
+/* Boutons secondaires, puces et sélecteurs */
+html body .cpd .pill,html body .cpd button.pill,html body .cpd nav.jump a,html body .cpd .ptype-btns button,html body .cpd .lang,html body .cpd .date-chips li{border-radius:0;border-color:var(--cpd-line);background:transparent;color:var(--cpd-ink);font-family:var(--cpd-sans)}
+html body .cpd nav.jump a{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:9px 14px}
+html body .cpd .pill:hover,html body .cpd nav.jump a:hover,html body .cpd .ptype-btns button:hover{background:var(--cpd-ink);border-color:var(--cpd-ink);color:#fff}
+html body .cpd .ptype-btns button[aria-pressed="true"],html body .cpd .lang button[aria-pressed="true"]{background:var(--cpd-ink);border-color:var(--cpd-ink);color:#fff}
+html body .cpd .lang button{font-family:var(--cpd-sans);font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+html body .cpd .chev{border-radius:0;border-color:var(--cpd-line)}
+html body .cpd summary.block-head:hover .chev{border-color:var(--cpd-ink)}
+html body .cpd .toggle-all{font-family:var(--cpd-sans);color:var(--cpd-muted)}
+
+/* Cartes, tableaux, panier, formulaires : blanc sur fond beige, angles droits */
+html body .cpd .table-wrap,html body .cpd .line,html body .cpd .example,html body .cpd .pay{border-radius:0;border-color:var(--cpd-line);background:var(--cpd-card)}
+html body .cpd .grid th,html body .cpd .grid td{border-bottom-color:var(--cpd-line)}
+html body .cpd .field input,html body .cpd .field select,html body .cpd .field textarea{border-radius:0;border-color:var(--cpd-line);background:#fff;font-family:var(--cpd-sans)}
+html body .cpd .field input:focus-visible,html body .cpd .field select:focus-visible,html body .cpd .field textarea:focus-visible{outline:2px solid var(--cpd-ink);outline-offset:1px}
+html body .cpd .qty button,html body .cpd .rm{border-radius:0;border-color:var(--cpd-line);background:#fff}
+html body .cpd .checkout{border-top:1px solid var(--cpd-ink)}
+html body .cpd .policy{border-left-color:var(--cpd-gold)}
+html body .cpd .min,html body .cpd .hint.warn,html body .cpd .cpd-msg.warn{color:var(--cpd-red)}
+html body .cpd .cart-bar{background:var(--cpd-dark)}
+html body .cpd .cart-bar .sel-btn{background:#fff;color:var(--cpd-ink);border-color:#fff}
+html body .cpd .cart-bar .sel-btn:hover{background:transparent;color:#fff}
+html body .cpd a:focus-visible,html body .cpd button:focus-visible,html body .cpd summary.block-head:focus-visible{outline:2px solid var(--cpd-ink);outline-offset:2px}
+
+/* Fenêtre de choix du type de logement */
+html body .cpd:not([data-ptype]) .gate{background:rgba(241,238,232,.88)}
+html body .cpd .gate-card{border-radius:0;border-color:var(--cpd-line);background:#fff;box-shadow:0 18px 50px rgba(27,33,41,.14)}
+html body .cpd .gate h2{font-family:var(--cpd-serif)}
+html body .cpd .gate-btns button{border-radius:0;border-color:var(--cpd-line);background:#fff;font-family:var(--cpd-serif);font-size:1.25rem}
+html body .cpd .gate-btns button::after{color:var(--cpd-ink)}
+html body .cpd .gate-btns button:hover,html body .cpd .gate-btns button:focus-visible{background:var(--cpd-ink);border-color:var(--cpd-ink);color:#fff}
+html body .cpd .gate-btns button:hover::after{color:#fff}
+html body .cpd .gate-lang button{border-radius:0;font-family:var(--cpd-sans)}
+
+/* ---------- Bandeau cookies et bouton WhatsApp (toutes les pages) ---------- */
+html body .cpd-ck{background:var(--cpd-dark);border-radius:0;font-family:var(--cpd-sans)}
+html body .cpd-ck p,html body .cpd-ck a{color:#f1eee8}
+html body .cpd-ck button{border-radius:0;background:#fff;color:var(--cpd-ink);font:700 11.5px/1 var(--cpd-sans);letter-spacing:.2em;text-transform:uppercase;padding:14px 20px}
+html body .cpd-wa{font-family:var(--cpd-sans);font-weight:700}
+
+/* ---------- Pages CGV et Merci ---------- */
+html body > main{font-family:var(--cpd-sans)}
+html body > main .stripes{display:none}
+html body > main h1,html body > main h2{font-family:var(--cpd-serif);font-weight:400;color:var(--cpd-ink)}
+html body > main p,html body > main li{color:var(--cpd-muted)}
+html body > main a{color:var(--cpd-ink)}
+html body > main .en-note{background:#fff;border-color:var(--cpd-line);border-radius:0}
+html body > main a.back,html body > main a.btn{background:var(--cpd-ink);color:#fff;border:1px solid var(--cpd-ink);border-radius:0;font:700 11.5px/1 var(--cpd-sans);letter-spacing:.2em;text-transform:uppercase;padding:16px 26px}
+html body > main a.back:hover,html body > main a.btn:hover{background:transparent;color:var(--cpd-ink)}
+
+/* ---------- Liste de courses ---------- */
+html body .wrap > .stripes{display:none}
+html body .wrap h1,html body .tog{font-family:var(--cpd-serif)!important;font-weight:400}
+html body .tog .nb,html body .cnt:not(:empty){font-family:var(--cpd-sans)!important}
+html body .card,html body .ray,html body .dl{border-radius:0;border-color:var(--cpd-line);background:#fff}
+html body .wrap input,html body .wrap select,html body .wrap textarea{border-radius:0;border-color:var(--cpd-line)}
+html body .search input{border-radius:0}
+html body .q button{border-radius:0;border-color:var(--cpd-line)}
+html body .it{border-bottom-color:var(--cpd-line)}
+html body .cnt:not(:empty){background:var(--cpd-ink);border-radius:0}
+html body .wrap .lang{border-radius:0;border-color:var(--cpd-line)}
+html body .wrap .lang{flex:none}
+html body .wrap .lang button{font:700 11.5px/1 var(--cpd-sans);letter-spacing:.1em;text-transform:uppercase;padding:10px 12px}
+html body .tools{background:var(--cpd-bg);border-bottom-color:var(--cpd-line)}
+html body .bar{background:var(--cpd-dark)}
+html body .bar button{border-radius:0;font:700 11.5px/1 var(--cpd-sans);letter-spacing:.16em;text-transform:uppercase;padding:15px 20px}
+html body .dl a{background:var(--cpd-ink);border-radius:0;font:700 11.5px/1 var(--cpd-sans);letter-spacing:.16em;text-transform:uppercase;padding:14px 18px}
