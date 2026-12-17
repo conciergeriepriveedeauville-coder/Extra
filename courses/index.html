@@ -153,7 +153,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Lato:wght@400;700&display=swap">
-<link rel="stylesheet" href="https://extras.conciergeriepriveedeauville.fr/theme.css?v=2">
+<link rel="stylesheet" href="https://extras.conciergeriepriveedeauville.fr/theme.css?v=3">
 </head>
 <body>
 <div class="cpd" id="cpd" data-ptype="vil" data-fixed="1">
@@ -293,6 +293,30 @@ fr.addEventListener("click",lab);en.addEventListener("click",lab);lab();
 function upd(){var ok=d.value&&ty.value;document.querySelectorAll(".mas-pill").forEach(function(a){a.setAttribute("aria-disabled",ok?"false":"true");a.href=ok?a.dataset.base+"?client_reference_id="+d.value+"_"+ty.value:a.dataset.base});if(ok)hint.classList.remove("warn")}
 d.addEventListener("change",upd);ty.addEventListener("change",upd);upd();
 document.querySelectorAll(".mas-pill").forEach(function(a){a.addEventListener("click",function(e){if(a.getAttribute("aria-disabled")==="true"){e.preventDefault();hint.classList.add("warn");(d.value?ty:d).focus()}})})}
+})();
+</script>
+<script>
+/* Liens par séjour : ?s=CODE pré-remplit le logement et retire les prestations indisponibles.
+   off : groupes de prestations retirés ("horaires" = arrivée anticipée et départ tardif). */
+(function(){var S={
+ "xvrSjIvf":{nom:"Villa L'Oasis",off:["horaires"]},
+ "WPXi7XGx":{nom:"Villa Les Camélias",off:["horaires"]},
+ "Kgqn65UX":{nom:"Maison Les Sablons",off:["horaires"]}
+};
+var code=null;try{code=new URLSearchParams(location.search).get("s")}catch(e){}
+var cfg=null;try{if(code&&S[code]){cfg=S[code];sessionStorage.setItem("cpd-sejour",code)}else{var k=sessionStorage.getItem("cpd-sejour");if(k&&S[k])cfg=S[k]}}catch(e){if(code&&S[code])cfg=S[code]}
+if(!cfg)return;
+var REF={horaires:/^VOY-(EARLY|LATE)-/};
+try{var f=JSON.parse(sessionStorage.getItem("cpd-form")||"{}");f.logement=cfg.nom;sessionStorage.setItem("cpd-form",JSON.stringify(f));
+var c=JSON.parse(sessionStorage.getItem("cpd-cart")||"[]").filter(function(l){return !cfg.off.some(function(g){return REF[g]&&REF[g].test(l.ref)})});sessionStorage.setItem("cpd-cart",JSON.stringify(c))}catch(e){}
+var css="";cfg.off.forEach(function(g){css+="#"+g+",nav.jump a[href='#"+g+"']{display:none!important}"});
+var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+function ready(){var r=document.getElementById("cpd");if(!r)return;
+ var lg=document.getElementById("g-logement");if(lg){lg.value=cfg.nom;lg.readOnly=true;lg.setAttribute("aria-readonly","true")}
+ var lede=r.querySelector(".lede");if(lede&&!document.getElementById("cpd-sejour-note")){var p=document.createElement("p");p.id="cpd-sejour-note";p.className="sejour-note";
+  p.innerHTML='<span lang="fr">Votre logement : <strong></strong></span><span lang="en">Your rental: <strong></strong></span>';
+  p.querySelectorAll("strong").forEach(function(s){s.textContent=cfg.nom});lede.parentNode.insertBefore(p,lede.nextSibling)}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
 })();
 </script>
 <script>

@@ -110,3 +110,8 @@ html body .dl a{background:var(--cpd-ink);border-radius:0;font:700 11.5px/1 var(
 
 /* Photo équipement bébé : cadrée sur le lit parapluie, à gauche de l'image */
 html body .cpd .block-photo.bebe{object-position:18% 78%}
+
+/* Liens par séjour : rappel du logement sous l'introduction */
+html body .cpd .sejour-note{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--cpd-gold)}
+html body .cpd .sejour-note strong{color:var(--cpd-ink)}
+html body .cpd .field input[readonly]{background:var(--cpd-bg);color:var(--cpd-muted)}
